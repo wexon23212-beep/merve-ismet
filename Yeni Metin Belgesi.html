@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İsmet ❤️ Merve</title>
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            color: white;
+            text-align: center;
+            user-select: none;
+        }
+        #stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: -1; /* Yıldızlar arkada kalsın */
+        }
+        #text-container {
+            position: relative;
+            top: 35vh;
+            width: 90%;
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 200px; /* Yazı değişirken zıplama yapmasın */
+        }
+        #text {
+            font-size: 24px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+        .buttons {
+            margin-top: 30px;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+        #yes {
+            background: #ff2e63;
+            color: white;
+            display: none;
+        }
+        #no {
+            background: white;
+            color: black;
+            display: none;
+            position: relative;
+        }
+        .heart {
+            position: absolute;
+            color: #ff2e63;
+            animation: fall 3s linear forwards;
+            pointer-events: none;
+            z-index: 999;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div id="text-container">
+    <div id="text">Ekrana tıkla...</div>
+    <div class="buttons">
+        <button id="yes">EVET 💖</button>
+        <button id="no">HAYIR 🙈</button>
+    </div>
+</div>
+
+<audio id="music" src="ask.mp3" preload="auto"></audio>
+
+<script>
+const messages = [
+    "Bir şey söylemem gerekiyor...",
+    "Uzun zamandır içimde sakladığım bir şey...",
+    "Sen hayatıma girdiğinden beri her şey değişti.",
+    "Gülüşün en sevdiğim manzara oldu.",
+    "Sesin en huzurlu yerim oldu.",
+    "Ve artık saklamak istemiyorum...",
+    "Merve...",
+    "Sana aşığım.",
+    "Mavi değil kahverengi gözlerin derin,\nEllerinle dokunduğunda dünya sessiz bir seren,\nRüya gibi gamzen açar her tebessümde,\nVarlığın bahar olur içimde her demde,\nEbediyen kalbimde, seninle her hecede."
+];
+
+let index = 0;
+let isTyping = false;
+const textElement = document.getElementById("text");
+const yesBtn = document.getElementById("yes");
+const noBtn = document.getElementById("no");
+const music = document.getElementById("music");
+
+// Yazı efekti fonksiyonu (HTML etiketlerini bozmadan yazar)
+function typeWriter(message) {
+    isTyping = true;
+    textElement.innerHTML = "";
+    let i = 0;
+    
+    // Şiirdeki \n karakterlerini <br> ile değiştiriyoruz
+    const formattedMessage = message.replace(/\n/g, "<br>");
+    
+    function typing() {
+        if (i < message.length) {
+            if (message.charAt(i) === "\n") {
+                textElement.innerHTML += "<br>";
+            } else {
+                textElement.innerHTML += message.charAt(i);
+            }
+            i++;
+            setTimeout(typing, 50);
+        } else {
+            isTyping = false;
+            if (index === messages.length) {
+                yesBtn.style.display = "inline-block";
+                noBtn.style.display = "inline-block";
+            }
+        }
+    }
+    typing();
+}
+
+// Ekrana tıklama kontrolü
+document.body.addEventListener("click", (e) => {
+    // Eğer butona basıldıysa veya yazı yazılıyorsa ilerleme
+    if (e.target.tagName === "BUTTON" || isTyping) return;
+
+    if (index < messages.length) {
+        typeWriter(messages[index]);
+        index++;
+    }
+});
+
+// HAYIR butonu kaçar
+noBtn.addEventListener("mouseover", () => {
+    const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+    const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+    noBtn.style.position = "absolute";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+});
+
+// EVET butonu
+yesBtn.addEventListener("click", () => {
+    music.play().catch(e => console.log("Müzik çalınamadı, etkileşim gerekiyor."));
+    textElement.innerHTML = "<h1 style='color:#ff2e63'>Hayatımın en güzel eveti... 💞</h1>";
+    yesBtn.style.display = "none";
+    noBtn.style.display = "none";
+    createHearts();
+});
+
+function createHearts() {
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerHTML = "❤";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = (Math.random() * 20 + 20) + "px";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 3000);
+    }, 200);
+}
+
+// Yıldız Arka Planı
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+for (let i = 0; i < 200; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2,
+        speed: Math.random() * 0.5
+    });
+}
+
+function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "white";
+    stars.forEach(star => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        ctx.fill();
+        star.y += star.speed;
+        if (star.y > canvas.height) star.y = 0;
+    });
+    requestAnimationFrame(drawStars);
+}
+drawStars();
+
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
